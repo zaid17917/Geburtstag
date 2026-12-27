@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100b2e">
+<title>Eine Überraschung für Zaid</title>
+<style>
+:root{color-scheme:dark;--pink:#ff4fb8;--cyan:#54e8ff;--yellow:#ffe66d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{min-height:100svh;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 20% 15%,#4d176e 0,transparent 36%),radial-gradient(ellipse at 85% 75%,#153d75 0,transparent 40%),linear-gradient(145deg,#100b2e,#170d3e 55%,#071c3b);display:grid;place-items:center;padding:24px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.38;background-image:radial-gradient(2px 2px at 20px 30px,#fff 99%,transparent),radial-gradient(1px 1px at 80px 120px,#fff 99%,transparent),radial-gradient(2px 2px at 150px 70px,#fff 99%,transparent),radial-gradient(1px 1px at 210px 180px,#fff 99%,transparent);background-size:260px 220px}
+main{width:min(100%,520px);position:relative;text-align:center;z-index:1}
+.kicker{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;color:#c9b8ff;font-weight:700}
+h1{font-size:clamp(2.4rem,11vw,4.7rem);line-height:1.02;margin:18px 0 12px;text-shadow:0 0 28px #ff4fb877}
+.name{background:linear-gradient(90deg,var(--yellow),var(--pink),var(--cyan));background-clip:text;-webkit-background-clip:text;color:transparent}
+.sub{color:#e5dcff;font-size:1.05rem;line-height:1.55}
+.timer{display:flex;justify-content:center;gap:10px;margin:32px 0 18px}
+.unit{min-width:76px;padding:15px 9px;border:1px solid #ffffff30;background:#ffffff12;border-radius:18px;backdrop-filter:blur(10px);box-shadow:0 10px 35px #0003}
+.num{font-size:clamp(2rem,8vw,3rem);font-weight:800;font-variant-numeric:tabular-nums}
+.unit small{display:block;color:#c9b8ff;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+.note{font-size:.86rem;color:#c9b8ff}
+.hidden{display:none!important}
+#celebration{animation:appear .9s ease both}
+.message-card{margin:24px auto 0;padding:27px 22px;border:1px solid #ffffff38;border-radius:26px;background:linear-gradient(135deg,#ffffff1b,#ffffff09);box-shadow:0 18px 60px #0005;backdrop-filter:blur(12px)}
+.arabic{font-size:clamp(1.7rem,7vw,2.4rem);line-height:1.5;color:var(--yellow);direction:rtl;margin:0 0 14px;font-weight:800}
+.german{font-size:1.12rem;line-height:1.75;color:#fff;margin:0}
+.sparkle{font-size:1.8rem;letter-spacing:.3em;margin:10px 0}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@keyframes appear{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:380px){.unit{min-width:65px;padding:12px 6px}.timer{gap:7px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<main>
+  <section id="countdown">
+    <div class="kicker">Eine kleine Überraschung wartet</div>
+    <h1>Für <span class="name">Zaid</span></h1>
+    <p class="sub">Noch ist es ein Geheimnis.<br>Die Überraschung öffnet sich um Mitternacht.</p>
+    <div class="timer" aria-label="Countdown">
+      <div class="unit"><div class="num" id="hours">00</div><small>Stunden</small></div>
+      <div class="unit"><div class="num" id="minutes">00</div><small>Minuten</small></div>
+      <div class="unit"><div class="num" id="seconds">00</div><small>Sekunden</small></div>
+    </div>
+    <div class="note">28. Dezember · 00:00 Uhr · Berliner Zeit</div>
+  </section>
+  <section id="celebration" class="hidden">
+    <div class="kicker">Heute ist dein Tag!</div>
+    <h1>Happy Birthday<br><span class="name">Zaid!</span></h1>
+    <div class="sparkle" aria-hidden="true">✦ ✧ ✦</div>
+    <div class="message-card">
+      <p class="arabic">!!كل عام وأنتي بألف ألف خير</p>
+      <p class="german">Möge dein neues Jahr volle Gesundheit, Aufregung und Freude für dich bereit halten.</p>
+    </div>
+    <div class="sparkle" aria-hidden="true">✧ ✦ ✧</div>
+  </section>
+</main>
+<script>
+(() => {
+  // 28.12.2026, 00:00 in Europe/Berlin (CET, UTC+1)
+  const unlockAt = new Date("2026-12-27T23:00:00Z").getTime();
+  const countdown = document.getElementById("countdown");
+  const celebration = document.getElementById("celebration");
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  let particles = [], raf = 0, started = false, revealTimer;
+
+  function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+  addEventListener("resize",resize); resize();
+
+  function burst(x,y){
+    const colors=["#ff4fb8","#54e8ff","#ffe66d","#a78bfa","#75ff9c","#ff884d"];
+    for(let i=0;i<95;i++){
+      const a=Math.random()*Math.PI*2, speed=1.2+Math.random()*5.2;
+      particles.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life:55+Math.random()*40,max:95,size:1.5+Math.random()*2.5,color:colors[Math.floor(Math.random()*colors.length)]});
+    }
+  }
+  function animate(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    particles=particles.filter(p=>p.life>0);
+    for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.vy*=.99;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}
+    ctx.globalAlpha=1;
+    if(particles.length)raf=requestAnimationFrame(animate);else{cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
+  }
+  function fireworks(){
+    if(started)return;started=true;
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!reduced){
+      for(let i=0;i<5;i++)setTimeout(()=>{burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.48));if(!raf)animate()},i*650);
+    }
+    revealTimer=setTimeout(()=>{countdown.classList.add("hidden");celebration.classList.remove("hidden")},reduced?150:4200);
+  }
+  function tick(){
+    const remaining=unlockAt-Date.now();
+    if(remaining<=0){fireworks();return}
+    const total=Math.floor(remaining/1000);
+    document.getElementById("hours").textContent=String(Math.floor(total/3600)).padStart(2,"0");
+    document.getElementById("minutes").textContent=String(Math.floor((total%3600)/60)).padStart(2,"0");
+    document.getElementById("seconds").textContent=String(total%60).padStart(2,"0");
+  }
+  tick();setInterval(tick,250);
+})();
+</script>
+</body>
+</html>
