@@ -61,7 +61,8 @@ h1{font-size:clamp(2.4rem,11vw,4.7rem);line-height:1.02;margin:18px 0 12px;text-
 <script>
 (() => {
   // 28.12.2026, 00:00 in Europe/Berlin (CET, UTC+1)
-  const unlockAt = new Date("2026-12-27T23:00:00Z").getTime();
+  const previewMode = new URLSearchParams(location.search).has("vorschau");
+  const unlockAt = previewMode ? Date.now() : new Date("2026-12-27T23:00:00Z").getTime();
   const countdown = document.getElementById("countdown");
   const celebration = document.getElementById("celebration");
   const canvas = document.getElementById("fireworks");
